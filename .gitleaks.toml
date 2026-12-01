@@ -1,0 +1,10 @@
+title = "DevSecOps Lab Secret Detection"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "lab-aws-example-key"
+description = "Detect planted AWS example credential"
+regex = '''AKIA[0-9A-Z]{16}'''
+tags = ["aws", "secret"]
