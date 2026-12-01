@@ -1,4 +1,4 @@
 # devsecops-lab
 Secure CI/CD pipeline assignment
 
-Testing the automated security pipeline
+Testing the automated security pipeline 2x
