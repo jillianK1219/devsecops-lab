@@ -1,0 +1,42 @@
+
+name: security
+
+on: [push, pull_request]
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # GATE: Secret detection
+      - name: Secret scan (Gitleaks)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo" \
+            zricethezav/gitleaks:latest \
+            git /repo \
+            --config /repo/.gitleaks.toml \
+            --redact \
+            --exit-code 1
+
+      # REPORT: Source code analysis
+      - name: SAST (Semgrep)
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv /tmp/semgrep-env
+          /tmp/semgrep-env/bin/pip install semgrep
+          /tmp/semgrep-env/bin/semgrep scan --config auto
+
+      # GATE: Dependency analysis
+      - name: Dependency scan (Trivy)
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo" \
+            aquasec/trivy:latest \
+            fs --scanners vuln --exit-code 1 /repo
